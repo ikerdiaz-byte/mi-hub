@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#111110">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Hub">
+<title>Mi Hub</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  :root {
+    --bg: #111110;
+    --surface: #1a1a18;
+    --surface2: #222220;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #eeede9;
+    --text2: #9a9790;
+    --text3: #5c5a55;
+    --accent: #7c87f5;
+    --accent-bg: #1e2042;
+    --green: #7ec752;
+    --green-bg: #1a2e10;
+    --amber: #e0a84a;
+    --amber-bg: #2e2210;
+    --blue: #5da0e8;
+    --blue-bg: #102236;
+    --purple: #9b94e8;
+    --purple-bg: #201e3a;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --nav-h: 64px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overscroll-behavior: none;
+  }
+
+  /* App shell */
+  .app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+  /* Top bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 17px; font-weight: 500; }
+  .topbar-sub { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; margin-top: 1px; }
+  .topbar-action {
+    background: none; border: none;
+    color: var(--text2); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center;
+  }
+
+  /* Scroll area */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 16px;
+    padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 20px);
+  }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: calc(var(--nav-h) + var(--safe-bottom));
+    padding-bottom: var(--safe-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 50;
+  }
+  .nav-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 10px;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.15s;
+    padding: 8px 0;
+  }
+  .nav-tab i { font-size: 22px; }
+  .nav-tab.active { color: var(--text); }
+  .nav-tab.active i { color: var(--accent); }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Section */
+  .section { margin-bottom: 24px; }
+  .section-title {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  /* Metrics */
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+  }
+  .metric-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+  .metric-value { font-size: 24px; font-weight: 300; color: var(--text); font-family: 'DM Mono', monospace; }
+  .metric-sub { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+  /* Tools */
+  .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s;
+    -webkit-user-select: none;
+  }
+  .tool-card:active { border-color: var(--border2); background: var(--surface2); }
+  .tool-card.add-tool { border-style: dashed; align-items: center; justify-content: center; }
+  .tool-icon {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .tool-name { font-size: 12px; font-weight: 500; color: var(--text); }
+  .tool-status { font-size: 10px; color: var(--text3); display: flex; align-items: center; gap: 4px; }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: #639922; flex-shrink: 0; }
+  .status-dot.off { background: var(--border2); }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .panel + .panel { margin-top: 12px; }
+  .panel-title {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .panel-title i { font-size: 15px; color: var(--text2); }
+
+  /* Note */
+  .note-item {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--text2);
+  }
+  .note-item:last-of-type { border-bottom: none; padding-bottom: 0; }
+  .note-tag {
+    font-size: 10px; padding: 2px 7px;
+    border-radius: 10px; font-weight: 500;
+    white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+  }
+  .tag-idea { background: var(--blue-bg); color: var(--blue); }
+  .tag-task { background: var(--amber-bg); color: var(--amber); }
+  .tag-done { background: var(--green-bg); color: var(--green); }
+  .del-btn { background: none; border: none; color: var(--text3); cursor: pointer; padding: 0 2px; font-size: 14px; margin-left: auto; flex-shrink: 0; }
+
+  /* Input row */
+  .input-row { display: flex; gap: 8px; margin-top: 12px; }
+  .hub-input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .hub-input:focus { border-color: var(--border2); }
+  .hub-select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 10px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text2);
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn:active { opacity: 0.7; }
+
+  /* Cal */
+  .cal-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .cal-item:last-of-type { border-bottom: none; }
+  .cal-day { font-size: 11px; color: var(--text3); min-width: 34px; font-family: 'DM Mono', monospace; }
+  .cal-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cal-text { color: var(--text2); flex: 1; }
+
+  /* Discord */
+  .discord-msg {
+    display: flex; gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .discord-msg:last-of-type { border-bottom: none; }
+  .msg-av {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500; flex-shrink: 0;
+  }
+  .msg-body { flex: 1; min-width: 0; }
+  .msg-head { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; }
+  .msg-user { font-size: 13px; font-weight: 500; color: var(--text); }
+  .msg-time { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .msg-text { font-size: 13px; color: var(--text2); line-height: 1.4; }
+  .msg-ch { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* Quick action chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+  }
+  .chip:active { background: var(--surface2); }
+  .chip i { font-size: 14px; }
+
+  /* Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 20px 20px calc(20px + var(--safe-bottom));
+    width: 100%;
+    border-top: 1px solid var(--border);
+  }
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal h3 { font-size: 15px; font-weight: 500; margin-bottom: 14px; }
+  .modal .hub-input { width: 100%; margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+
+  /* Fade in */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .section { animation: fadeUp 0.25s ease both; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-sub" id="date-display"></div>
+    </div>
+    <button class="topbar-action" onclick="document.getElementById('modal').classList.add('open')" title="Vincular app">
+      <i class="ti ti-plug"></i>
+    </button>
+  </div>
+
+  <!-- Scroll area -->
+  <div class="scroll-area" id="scroll-area">
+
+    <!-- Dashboard -->
+    <div id="view-dashboard" class="view active">
+
+      <div class="section">
+        <div class="section-title">Resumen</div>
+        <div class="metrics">
+          <div class="metric-card">
+            <div class="metric-label">Tareas</div>
+            <div class="metric-value" id="metric-tasks">0</div>
+            <div class="metric-sub" id="metric-tasks-sub">pendientes</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Eventos</div>
+            <div class="metric-value" id="metric-events">0</div>
+            <div class="metric-sub">próximos</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Notas</div>
+            <div class="metric-value" id="metric-notes">0</div>
+            <div class="metric-sub">guardadas</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Herramientas</div>
+        <div class="tools-grid" id="tools-grid"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Notas recientes</div>
+        <div class="panel">
+          <div id="dash-notes"><p style="font-size:13px;color:var(--text3);">Sin notas aún.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Próximos eventos</div>
+        <div class="panel">
+          <div id="dash-events"><p style="font-size:13px;color:var(--text3);">Sin eventos aún.</p></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Acciones rápidas</div>
+        <div class="chips">
+          <button class="chip" onclick="switchTab('notas')"><i class="ti ti-plus"></i> Nueva nota</button>
+          <button class="chip" onclick="switchTab('agenda')"><i class="ti ti-calendar-plus"></i> Nuevo evento</button>
+          <button class="chip" onclick="openLink('https://discord.com/app')"><i class="ti ti-brand-discord" style="color:#7c87f5;"></i> Discord</button>
+          <button class="chip" onclick="openLink('https://notion.so')"><i class="ti ti-notebook"></i> Notion</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Notas -->
+    <div id="view-notas" class="view">
+      <div class="section">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-notes"></i> Notas</div>
+          <div id="notes-list"></div>
+          <div class="input-row" style="flex-wrap:wrap;gap:8px;margin-top:12px;">
+            <select class="hub-select" id="note-tag-select">
+              <option value="idea">Idea</option>
+              <option value="task">Tarea</option>
+              <option value="done">Hecho</option>
+            </select>
+            <input class="hub-input" id="note-input" placeholder="Escribe una nota..." style="min-width:0;flex:1;">
+            <button class="btn" onclick="addNote()" style="width:100%;justify-content:center;"><i class="ti ti-plus"></i> Añadir</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agenda -->
+    <div id="view-agenda" class="view">
+      <div class="section">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-calendar-event"></i> Eventos</div>
+          <div id="events-list"></div>
+          <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+            <input class="hub-input" id="event-input" placeholder="Nombre del evento...">
+            <input class="hub-input" type="date" id="event-date">
+            <button class="btn" onclick="addEvent()" style="justify-content:center;"><i class="ti ti-plus"></i> Añadir evento</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Discord -->
+    <div id="view-discord" class="view">
+      <div class="section">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-brand-discord" style="color:#7c87f5;"></i> Discord</div>
+          <div class="discord-msg">
+            <div class="msg-av" style="background:var(--accent-bg);color:var(--accent);">AL</div>
+            <div class="msg-body">
+              <div class="msg-head"><span class="msg-user">Alex</span><span class="msg-time">5 min</span></div>
+              <div class="msg-text">¿Revisaste el canal de anuncios?</div>
+              <div class="msg-ch"># general</div>
+            </div>
+          </div>
+          <div class="discord-msg">
+            <div class="msg-av" style="background:var(--green-bg);color:var(--green);">SR</div>
+            <div class="msg-body">
+              <div class="msg-head"><span class="msg-user">Sara</span><span class="msg-time">22 min</span></div>
+              <div class="msg-text">El proyecto está listo para revisar 🚀</div>
+              <div class="msg-ch"># proyectos</div>
+            </div>
+          </div>
+          <div class="discord-msg">
+            <div class="msg-av" style="background:var(--amber-bg);color:var(--amber);">JM</div>
+            <div class="msg-body">
+              <div class="msg-head"><span class="msg-user">Javi</span><span class="msg-time">1h</span></div>
+              <div class="msg-text">Mañana call a las 10, confirmad</div>
+              <div class="msg-ch"># equipo</div>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn" onclick="openLink('https://discord.com/app')" style="width:100%;justify-content:center;">
+              <i class="ti ti-external-link"></i> Abrir Discord
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ajustes -->
+    <div id="view-ajustes" class="view">
+      <div class="section">
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-user"></i> Perfil</div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:5px;">Nombre</label>
+              <input class="hub-input" id="pref-name" placeholder="Tu nombre" style="width:100%;">
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:5px;">Saludo</label>
+              <select class="hub-select" id="pref-greeting" style="width:100%;">
+                <option value="Buenos días">Buenos días</option>
+                <option value="Buenas tardes">Buenas tardes</option>
+                <option value="Hola">Hola</option>
+              </select>
+            </div>
+            <button class="btn" onclick="applyPrefs()" style="justify-content:center;"><i class="ti ti-check"></i> Guardar</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><i class="ti ti-trash"></i> Datos</div>
+          <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Elimina todas las notas y eventos guardados.</p>
+          <button class="btn" onclick="clearAll()" style="justify-content:center;border-color:rgba(200,60,60,0.2);color:#e07070;">
+            <i class="ti ti-trash"></i> Borrar todo
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll-area -->
+
+  <!-- Bottom nav -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="tab-dashboard" onclick="switchTab('dashboard')">
+      <i class="ti ti-layout-dashboard"></i>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-tab" id="tab-notas" onclick="switchTab('notas')">
+      <i class="ti ti-notes"></i>
+      <span>Notas</span>
+    </button>
+    <button class="nav-tab" id="tab-agenda" onclick="switchTab('agenda')">
+      <i class="ti ti-calendar"></i>
+      <span>Agenda</span>
+    </button>
+    <button class="nav-tab" id="tab-discord" onclick="switchTab('discord')">
+      <i class="ti ti-brand-discord"></i>
+      <span>Discord</span>
+    </button>
+    <button class="nav-tab" id="tab-ajustes" onclick="switchTab('ajustes')">
+      <i class="ti ti-settings"></i>
+      <span>Ajustes</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- Add tool modal (bottom sheet) -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>Vincular nueva herramienta</h3>
+    <input class="hub-input" id="tool-name-input" placeholder="Nombre (ej: Figma)">
+    <input class="hub-input" id="tool-url-input" placeholder="URL (ej: https://figma.com)">
+    <div class="modal-actions">
+      <button class="btn" onclick="document.getElementById('modal').classList.remove('open')">Cancelar</button>
+      <button class="btn" onclick="addTool()" style="background:var(--accent-bg);border-color:var(--accent);color:var(--accent);"><i class="ti ti-plus"></i> Añadir</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- State ---
+const defaultTools = [
+  { name: 'Notion', url: 'https://notion.so', icon: 'ti-notebook', color: '#1e2316', iconColor: '#7ec752' },
+  { name: 'Calendar', url: 'https://calendar.google.com', icon: 'ti-calendar', color: '#102236', iconColor: '#5da0e8' },
+  { name: 'ChatGPT', url: 'https://chat.openai.com', icon: 'ti-message-circle', color: '#1a2316', iconColor: '#7ec752' },
+  { name: 'Buffer', url: 'https://buffer.com', icon: 'ti-rss', color: '#201e3a', iconColor: '#9b94e8' },
+  { name: 'Discord', url: 'https://discord.com/app', icon: 'ti-brand-discord', color: '#1e2042', iconColor: '#7c87f5' },
+];
+
+let state = {
+  notes: [],
+  events: [],
+  tools: [...defaultTools],
+  prefs: { name: '', greeting: 'Buenos días' }
+};
+
+function load() {
+  try {
+    const s = localStorage.getItem('mihub-state');
+    if (s) state = { ...state, ...JSON.parse(s) };
+  } catch(e) {}
+}
+function save() {
+  localStorage.setItem('mihub-state', JSON.stringify(state));
+}
+
+// --- Date ---
+function updateDate() {
+  const d = new Date();
+  const el = document.getElementById('date-display');
+  if (el) el.textContent = d.toLocaleDateString('es-ES', { weekday:'long', day:'numeric', month:'long' });
+}
+
+// --- Tabs ---
+const titles = { dashboard: 'Dashboard', notas: 'Notas', agenda: 'Agenda', discord: 'Discord', ajustes: 'Ajustes' };
+function switchTab(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[id];
+  document.getElementById('scroll-area').scrollTop = 0;
+  render();
+}
+
+// --- Tools ---
+function renderTools() {
+  const grid = document.getElementById('tools-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  state.tools.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tool-card';
+    el.innerHTML = `
+      <div class="tool-icon" style="background:${t.color}"><i class="ti ${t.icon}" style="color:${t.iconColor};"></i></div>
+      <div class="tool-name">${t.name}</div>
+      <div class="tool-status"><span class="status-dot"></span>${t.name}</div>`;
+    el.onclick = () => openLink(t.url);
+    grid.appendChild(el);
+  });
+  const add = document.createElement('div');
+  add.className = 'tool-card add-tool';
+  add.innerHTML = `<i class="ti ti-plus" style="font-size:22px;color:var(--text3);"></i><div class="tool-name" style="color:var(--text3);font-size:11px;text-align:center;">Añadir</div>`;
+  add.onclick = () => document.getElementById('modal').classList.add('open');
+  grid.appendChild(add);
+}
+
+function addTool() {
+  const name = document.getElementById('tool-name-input').value.trim();
+  const url = document.getElementById('tool-url-input').value.trim();
+  if (!name || !url) return;
+  state.tools.push({ name, url, icon: 'ti-external-link', color: '#1e1e1c', iconColor: '#9a9790' });
+  save(); render();
+  document.getElementById('tool-name-input').value = '';
+  document.getElementById('tool-url-input').value = '';
+  document.getElementById('modal').classList.remove('open');
+}
+
+// --- Notes ---
+const tagMap = {
+  idea: { label: 'Idea', cls: 'tag-idea' },
+  task: { label: 'Tarea', cls: 'tag-task' },
+  done: { label: 'Hecho', cls: 'tag-done' }
+};
+
+function noteHTML(n, i, withDel) {
+  return `<div class="note-item">
+    <span class="note-tag ${tagMap[n.tag]?.cls||'tag-idea'}">${tagMap[n.tag]?.label||'Idea'}</span>
+    <span style="flex:1;">${n.text}</span>
+    ${withDel ? `<button class="del-btn" onclick="deleteNote(${i})"><i class="ti ti-x"></i></button>` : ''}
+  </div>`;
+}
+
+function renderNotes() {
+  const list = document.getElementById('notes-list');
+  const dash = document.getElementById('dash-notes');
+  const items = state.notes;
+  const empty = `<p style="font-size:13px;color:var(--text3);padding:6px 0;">Sin notas aún.</p>`;
+  if (list) list.innerHTML = items.length ? items.map((n,i) => noteHTML(n,i,true)).join('') : empty;
+  if (dash) dash.innerHTML = items.length ? items.slice(0,3).map((n,i) => noteHTML(n,i,false)).join('') : empty;
+  const m = document.getElementById('metric-notes');
+  if (m) m.textContent = items.length;
+}
+
+function addNote() {
+  const input = document.getElementById('note-input');
+  const tag = document.getElementById('note-tag-select')?.value || 'idea';
+  const text = input.value.trim();
+  if (!text) return;
+  state.notes.unshift({ text, tag });
+  save(); render();
+  input.value = '';
+}
+
+function deleteNote(i) {
+  state.notes.splice(i, 1);
+  save(); render();
+}
+
+// --- Events ---
+const dotColors = ['#5da0e8','#7ec752','#e0a84a','#9b94e8','#7c87f5','#e07070'];
+
+function eventHTML(e, i, withDel) {
+  const dateStr = e.date ? new Date(e.date+'T00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'short'}) : '—';
+  return `<div class="cal-item">
+    <div class="cal-day">${dateStr}</div>
+    <div class="cal-dot" style="background:${dotColors[i%dotColors.length]};"></div>
+    <div class="cal-text">${e.text}</div>
+    ${withDel ? `<button class="del-btn" onclick="deleteEvent(${i})"><i class="ti ti-x"></i></button>` : ''}
+  </div>`;
+}
+
+function renderEvents() {
+  const list = document.getElementById('events-list');
+  const dash = document.getElementById('dash-events');
+  const items = state.events;
+  const empty = `<p style="font-size:13px;color:var(--text3);padding:6px 0;">Sin eventos aún.</p>`;
+  if (list) list.innerHTML = items.length ? items.map((e,i) => eventHTML(e,i,true)).join('') : empty;
+  if (dash) dash.innerHTML = items.length ? items.slice(0,4).map((e,i) => eventHTML(e,i,false)).join('') : empty;
+  const m = document.getElementById('metric-events');
+  if (m) m.textContent = items.length;
+  const tm = document.getElementById('metric-tasks');
+  const ts = document.getElementById('metric-tasks-sub');
+  const tasks = state.notes.filter(n => n.tag === 'task').length;
+  if (tm) tm.textContent = tasks;
+  if (ts) ts.textContent = tasks === 1 ? 'pendiente' : 'pendientes';
+}
+
+function addEvent() {
+  const input = document.getElementById('event-input');
+  const dateEl = document.getElementById('event-date');
+  const text = input.value.trim();
+  if (!text) return;
+  state.events.unshift({ text, date: dateEl.value });
+  save(); render();
+  input.value = ''; dateEl.value = '';
+}
+
+function deleteEvent(i) {
+  state.events.splice(i, 1);
+  save(); render();
+}
+
+// --- Prefs ---
+function applyPrefs() {
+  const name = document.getElementById('pref-name')?.value || '';
+  const greeting = document.getElementById('pref-greeting')?.value || 'Buenos días';
+  state.prefs = { name, greeting };
+  save();
+  const h1 = document.getElementById('topbar-title');
+  // Only update on dashboard
+  if (document.getElementById('view-dashboard').classList.contains('active')) {
+    const nameStr = name ? `, ${name}` : '';
+    // Update greeting in dashboard
+    const dh = document.querySelector('#view-dashboard .section:first-child');
+  }
+}
+
+// --- Render ---
+function render() {
+  updateDate();
+  renderTools();
+  renderNotes();
+  renderEvents();
+  const pn = document.getElementById('pref-name');
+  const pg = document.getElementById('pref-greeting');
+  if (pn && state.prefs.name) pn.value = state.prefs.name;
+  if (pg) pg.value = state.prefs.greeting || 'Buenos días';
+}
+
+function openLink(url) { window.open(url, '_blank'); }
+
+function clearAll() {
+  if (confirm('¿Borrar todas las notas y eventos?')) {
+    state.notes = []; state.events = [];
+    save(); render();
+  }
+}
+
+// --- Service Worker ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// --- Init ---
+load();
+document.addEventListener('DOMContentLoaded', () => {
+  const d = document.getElementById('event-date');
+  if (d) d.valueAsDate = new Date();
+  render();
+});
+render();
+</script>
+</body>
+</html>
